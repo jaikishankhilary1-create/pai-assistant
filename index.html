@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>PAI Assistant V2</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--gold:#e6b65c;--muted:#aaa;--line:#353535}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:18px 15px 42px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.07em}
+.logo{width:42px;height:42px;border:1px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px}
+.status{font-size:11px;color:#b8dfb8;border:1px solid #315b36;padding:6px 9px;border-radius:20px}
+.hero{background:linear-gradient(145deg,#211b10,#141414 62%);border:1px solid #594526;border-radius:22px;padding:22px;margin-bottom:18px}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.12em;font-weight:800}
+h1{font-size:27px;margin:9px 0 7px}p{color:#c7c7c7;line-height:1.5;margin:0}
+.section{font-weight:750;margin:22px 0 11px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile,button{background:var(--panel);border:1px solid var(--line);border-radius:15px;color:#fff;padding:15px;text-align:left;text-decoration:none;font:inherit}
+.tile b{display:block;margin:7px 0 3px}.tile small{color:var(--muted);font-size:12px}.ico{font-size:22px;color:var(--gold)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:12px}
+textarea{width:100%;min-height:100px;resize:vertical;background:#0e0e0e;color:#fff;border:1px solid #444;border-radius:12px;padding:12px;font:inherit}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{cursor:pointer;text-align:center;padding:11px 13px}.primary{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:800}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+footer{margin-top:22px;color:#888;font-size:11px;text-align:center}
+@media(max-width:360px){h1{font-size:23px}.grid{gap:8px}.tile{padding:12px}}
+</style></head><body><main>
+<header><div class="brand"><div class="logo">✦</div><div>PAI <span style="color:var(--gold)">ASSISTANT</span></div></div><div class="status">● V2 READY</div></header>
+<section class="hero"><div class="eyebrow">PERSONAL AI CONTROL CENTER · V2</div><h1>नमस्ते! 👋</h1><p>अब आप हिंदी में बोलकर लिख सकते हैं और टेक्स्ट को आवाज़ में सुन सकते हैं। AI जवाब के लिए ChatGPT खुलेगा।</p></section>
+<div class="section">आपके काम</div><div class="grid">
+<a class="tile" href="https://mail.google.com/"><span class="ico">✉</span><b>ईमेल</b><small>Gmail खोलें</small></a>
+<a class="tile" href="https://chatgpt.com/"><span class="ico">✦</span><b>AI चैट</b><small>ChatGPT खोलें</small></a>
+<a class="tile" href="https://www.google.com/search?q=jobs+near+me"><span class="ico">▣</span><b>नौकरी</b><small>नौकरी खोजें</small></a>
+<a class="tile" href="https://drive.google.com/"><span class="ico">▤</span><b>फाइल और PDF</b><small>Google Drive खोलें</small></a>
+<a class="tile" href="https://calendar.google.com/"><span class="ico">▦</span><b>कैलेंडर</b><small>रिमाइंडर और शेड्यूल</small></a>
+<a class="tile" href="https://www.google.com/finance/"><span class="ico">⌁</span><b>मार्केट</b><small>मार्केट जानकारी</small></a>
+</div>
+<div class="section">PAI से बात करें</div><section class="panel">
+<textarea id="prompt" placeholder="हिंदी में लिखें या 🎙 बोलें…"></textarea>
+<div class="actions"><button class="primary" onclick="startVoice()">🎙 बोलकर लिखें</button><button onclick="stopVoice()">रोकें</button></div>
+<div class="actions"><button class="primary" onclick="sendToChatGPT()">ChatGPT में सवाल खोलें</button><button onclick="speakText()">🔊 टेक्स्ट सुनें</button><button onclick="stopSpeaking()">आवाज़ बंद</button></div>
+<div class="note" id="msg">माइक्रोफोन के लिए ब्राउज़र अनुमति माँगी जा सकती है। सवाल ChatGPT में भेजने से पहले आप उसे जाँच सकते हैं।</div>
+</section>
+<div class="section">सुरक्षा</div><section class="panel"><p style="font-size:14px">OTP, UPI PIN, पासवर्ड या बैंकिंग गोपनीय जानकारी यहाँ न लिखें। यह V2 अभी ChatGPT का सुरक्षित लिंक-आधारित सहायक है; इसमें निजी API Key या स्वचालित Gmail/पेमेंट नियंत्रण नहीं है।</p></section>
+<footer>PAI V2 · मोबाइल वेब प्रोटोटाइप · इंटरनेट आवश्यक</footer>
+</main>
+<script>
+let recognition=null;
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition, m=document.getElementById('msg');
+ if(!SR){m.textContent='इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है। Samsung Keyboard के माइक्रोफोन का उपयोग करें।';return;}
+ if(recognition){try{recognition.stop()}catch(e){}}
+ recognition=new SR();recognition.lang='hi-IN';recognition.interimResults=true;recognition.continuous=false;
+ recognition.onresult=e=>{let s='';for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;document.getElementById('prompt').value=s;};
+ recognition.onend=()=>m.textContent='आवाज़ से लिखना बंद हुआ। अब सवाल जाँचकर ChatGPT में खोलें।';
+ recognition.onerror=e=>m.textContent='माइक्रोफोन समस्या: '+e.error+'. ब्राउज़र की microphone permission जाँचें।';
+ m.textContent='सुन रहा हूँ… बोलना शुरू करें।';recognition.start();
+}
+function stopVoice(){if(recognition)recognition.stop();}
+function speakText(){
+ const t=document.getElementById('prompt').value.trim(),m=document.getElementById('msg');
+ if(!t){m.textContent='पहले टेक्स्ट लिखें या बोलें।';return;}
+ if(!('speechSynthesis'in window)){m.textContent='इस ब्राउज़र में टेक्स्ट-टू-स्पीच उपलब्ध नहीं है।';return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=.95;speechSynthesis.speak(u);m.textContent='टेक्स्ट आवाज़ में पढ़ा जा रहा है।';
+}
+function stopSpeaking(){if('speechSynthesis'in window)speechSynthesis.cancel();}
+function sendToChatGPT(){const t=document.getElementById('prompt').value.trim(),m=document.getElementById('msg');if(!t){m.textContent='पहले सवाल लिखें या बोलें।';return;}const url='https://chatgpt.com/';window.open(url,'_blank');try{navigator.clipboard.writeText(t);m.textContent='सवाल कॉपी किया गया। ChatGPT में पेस्ट करके भेजें।';}catch(e){m.textContent='ChatGPT खुला है। सवाल को यहाँ से कॉपी करके वहाँ पेस्ट करें।';}}
+</script></body></html>
